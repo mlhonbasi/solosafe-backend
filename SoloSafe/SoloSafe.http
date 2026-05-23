@@ -1,0 +1,6 @@
+@SoloSafe_HostAddress = http://localhost:5213
+
+GET {{SoloSafe_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

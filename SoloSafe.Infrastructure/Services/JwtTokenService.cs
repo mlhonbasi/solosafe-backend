@@ -25,6 +25,7 @@ namespace SoloSafe.Infrastructure.Services
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim(ClaimTypes.Role, user.Role.ToString()),
+                new Claim("type", "user"),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 
@@ -36,6 +37,31 @@ namespace SoloSafe.Infrastructure.Services
                 signingCredentials: creds
             );
 
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+        public string GenerateDeviceToken(Device device)
+        {
+            var key = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var expiry = DateTime.UtcNow.AddDays(
+                double.Parse(config["Jwt:DeviceExpiresInDays"] ?? "365"));
+
+            var claims = new[]
+            {
+                new Claim(JwtRegisteredClaimNames.Sub, device.Id.ToString()),
+                new Claim("type", "device"),
+                new Claim("ownerId", device.OwnerId.ToString()),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            };
+
+            var token = new JwtSecurityToken(
+                issuer: config["Jwt:Issuer"],
+                audience: config["Jwt:Audience"],
+                claims: claims,
+                expires: expiry,
+                signingCredentials: creds
+            );
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }

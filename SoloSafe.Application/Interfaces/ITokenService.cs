@@ -1,4 +1,6 @@
-﻿namespace SoloSafe.Application.Interfaces
+﻿using SoloSafe.Domain.Entities;
+
+namespace SoloSafe.Application.Interfaces
 {
     /// <summary>
     /// JWT üretimi için soyutlama.
@@ -6,6 +8,7 @@
     /// </summary>
     public interface ITokenService
     {
-        string GenerateToken(Domain.Entities.User user);
+        string GenerateToken(User user);
+        string GenerateDeviceToken(Device device);
     }
 }

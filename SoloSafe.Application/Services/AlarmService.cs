@@ -8,13 +8,29 @@ using SoloSafe.Domain.Interfaces;
 
 namespace SoloSafe.Application.Services
 {
-    public class AlarmService(IAlarmRepository alarmRepository, IDeviceRepository deviceRepository) : IAlarmService
+    public class AlarmService(
+        IAlarmRepository alarmRepository,
+        IDeviceRepository deviceRepository) : IAlarmService
     {
-        public async Task<AlarmDto> TriggerAlarmAsync(TriggerAlarmRequest req, CancellationToken ct = default)
+        public async Task<AlarmDto> TriggerAlarmAsync(
+            TriggerAlarmRequest req,
+            Guid ownerId,
+            Guid? authorizedDeviceId,
+            CancellationToken ct = default)
         {
             var device = await deviceRepository.GetByIdentifierAsync(req.DeviceIdentifier, ct)
                 ?? throw new KeyNotFoundException(
                     $"'{req.DeviceIdentifier}' kimliğiyle kayıtlı cihaz bulunamadı.");
+
+            // Owner check: cihaz bu user'a ait mi?
+            if (device.OwnerId != ownerId)
+                throw new UnauthorizedAccessException(
+                    "Bu cihaz için alarm tetikleme yetkiniz yok.");
+
+            // Device token check: device token sadece kendi cihazi icin alarm gonderebilir
+            if (authorizedDeviceId.HasValue && device.Id != authorizedDeviceId.Value)
+                throw new UnauthorizedAccessException(
+                    "Cihaz token'i başka cihaz için alarm tetikleyemez.");
 
             var alarm = new Alarm
             {

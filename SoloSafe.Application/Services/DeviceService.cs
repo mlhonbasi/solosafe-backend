@@ -1,4 +1,5 @@
-﻿using SoloSafe.Application.DTOs.Device;
+﻿using Microsoft.Extensions.Configuration;
+using SoloSafe.Application.DTOs.Device;
 using SoloSafe.Application.Extensions;
 using SoloSafe.Application.Interfaces;
 using SoloSafe.Domain.Entities;
@@ -6,7 +7,10 @@ using SoloSafe.Domain.Interfaces;
 
 namespace SoloSafe.Application.Services
 {
-    public class DeviceService(IDeviceRepository deviceRepository) : IDeviceService
+    public class DeviceService(
+        IDeviceRepository deviceRepository,
+        ITokenService tokenService,
+        IConfiguration config) : IDeviceService
     {
         public async Task<DeviceDto> RegisterDeviceAsync(
             Guid ownerId, RegisterDeviceRequest req, CancellationToken ct = default)
@@ -50,6 +54,22 @@ namespace SoloSafe.Application.Services
 
             await deviceRepository.UpdateAsync(device, ct);
             return device.ToDto();
+        }
+
+        public async Task<DeviceProvisionResponse> GenerateProvisionTokenAsync(
+            Guid deviceId, Guid ownerId, CancellationToken ct = default)
+        {
+            var device = await deviceRepository.GetByIdAsync(deviceId, ct)
+                ?? throw new KeyNotFoundException("Cihaz bulunamadı.");
+
+            if (device.OwnerId != ownerId)
+                throw new UnauthorizedAccessException("Bu cihaz size ait değil.");
+
+            var token = tokenService.GenerateDeviceToken(device);
+            var expiresAt = DateTime.UtcNow.AddDays(
+                double.Parse(config["Jwt:DeviceExpiresInDays"] ?? "365"));
+
+            return new DeviceProvisionResponse(token, expiresAt);
         }
     }
 }

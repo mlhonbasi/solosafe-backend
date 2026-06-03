@@ -1,17 +1,19 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SoloSafe.API.Extensions;
 using SoloSafe.Application.DTOs.Device;
-using SoloSafe.Application.Interfaces;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
+using SoloSafe.Application.Features.Devices.Commands.Heartbeat;
+using SoloSafe.Application.Features.Devices.Commands.Provision;
+using SoloSafe.Application.Features.Devices.Commands.RegisterDevice;
+using SoloSafe.Application.Features.Devices.Queries.GetMyDevices;
 
 namespace SoloSafe.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class DevicesController(IDeviceService deviceService, IAlarmNotifier alarmNotifier) : ControllerBase
+    public class DevicesController(IMediator mediator) : ControllerBase
     {
 
         private Guid CurrentUserId => User.GetOwnerId();
@@ -21,14 +23,20 @@ namespace SoloSafe.API.Controllers
         public async Task<ActionResult<DeviceDto>> Register(
             [FromBody] RegisterDeviceRequest req, CancellationToken ct)
         {
-            var result = await deviceService.RegisterDeviceAsync(CurrentUserId, req, ct);
+            var command = new RegisterDeviceCommand(CurrentUserId, req.DeviceIdentifier, req.Name);
+            var result = await mediator.Send(command, ct);
             return CreatedAtAction(nameof(GetMyDevices), result);
         }
 
         /// <summary>GET /api/devices — Kullanıcının cihazları</summary>
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<DeviceDto>>> GetMyDevices(CancellationToken ct)
-            => Ok(await deviceService.GetMyDevicesAsync(CurrentUserId, ct));
+        {
+            var query = new GetMyDevicesQuery(CurrentUserId);
+
+            return Ok(await mediator.Send(query,ct));
+        }
+            
 
         /// <summary>POST /api/devices/{id}/heartbeat — NodeMCU durum güncellemesi</summary>
         [HttpPost("{id:guid}/heartbeat")]
@@ -39,8 +47,10 @@ namespace SoloSafe.API.Controllers
                 return Forbid();
 
             var ownerId = User.GetOwnerId();
-            var result = await deviceService.UpdateHeartbeatAsync(id, ownerId, req, ct);
-            await alarmNotifier.NotifyDeviceStatusAsync(ownerId.ToString(), result, ct);
+
+            var command = new HeartbeatCommand(id, ownerId, req.BatteryLevel, req.IsPhoneConnected, req.IsAlarmActive);
+
+            var result = await mediator.Send(command, ct);
             return Ok(result);
         }
 
@@ -54,7 +64,9 @@ namespace SoloSafe.API.Controllers
                 return Forbid();
 
             var ownerId = User.GetSubjectId();
-            var result = await deviceService.GenerateProvisionTokenAsync(id, ownerId, ct);
+
+            var command = new GenerateProvisionTokenCommand(id, ownerId);
+            var result = await mediator.Send(command, ct);
             return Ok(result);
         }
     }

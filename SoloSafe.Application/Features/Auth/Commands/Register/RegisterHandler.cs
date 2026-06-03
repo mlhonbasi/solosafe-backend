@@ -1,15 +1,16 @@
-﻿using SoloSafe.Application.DTOs.Auth;
+﻿using MediatR;
+using SoloSafe.Application.DTOs.Auth;
 using SoloSafe.Application.Extensions;
 using SoloSafe.Application.Interfaces;
 using SoloSafe.Domain.Entities;
 using SoloSafe.Domain.Enums;
 using SoloSafe.Domain.Interfaces;
 
-namespace SoloSafe.Application.Services
+namespace SoloSafe.Application.Features.Auth.Commands.Register
 {
-    public class AuthService(IUserRepository userRepository, ITokenService tokenService): IAuthService
+    public class RegisterHandler(IUserRepository userRepository, ITokenService  tokenService) : IRequestHandler<RegisterCommand, AuthResponse>
     {
-        public async Task<AuthResponse> RegisterAsync(RegisterRequest req, CancellationToken ct = default)
+        public async Task<AuthResponse> Handle(RegisterCommand req, CancellationToken ct)
         {
             var existing = await userRepository.GetByEmailAsync(req.Email, ct);
             if (existing is not null)
@@ -25,17 +26,6 @@ namespace SoloSafe.Application.Services
             };
 
             await userRepository.CreateAsync(user, ct);
-            return new AuthResponse(tokenService.GenerateToken(user), user.ToDto());
-        }
-
-        public async Task<AuthResponse> LoginAsync(LoginRequest req, CancellationToken ct = default)
-        {
-            var user = await userRepository.GetByEmailAsync(req.Email, ct)
-                ?? throw new UnauthorizedAccessException("Geçersiz e-posta veya parola.");
-
-            if (!BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
-                throw new UnauthorizedAccessException("Geçersiz e-posta veya parola.");
-
             return new AuthResponse(tokenService.GenerateToken(user), user.ToDto());
         }
     }

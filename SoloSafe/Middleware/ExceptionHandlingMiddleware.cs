@@ -1,6 +1,8 @@
 ﻿using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using FluentValidation;
+using FluentValidation.Results;
 
 namespace SoloSafe.API.Middleware
 {
@@ -56,7 +58,9 @@ namespace SoloSafe.API.Middleware
                     (HttpStatusCode.BadRequest, ex.Message, "Invalid Argument"),
 
                 ValidationException ve =>
-                    (HttpStatusCode.BadRequest, ve.Message, "Validation Failed"),
+                    (HttpStatusCode.BadRequest,
+                        string.Join(" | ", ve.Errors.Select(e => $"{e.PropertyName}: {e.ErrorMessage}")),
+                    "Validation Failed"),
 
                 _ => (HttpStatusCode.InternalServerError,
                     "Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyiniz.",
@@ -97,15 +101,5 @@ namespace SoloSafe.API.Middleware
             /// <summary>Request'i izlemek için unique identifier</summary>
             public string TraceId { get; set; } = string.Empty;
         }
-    }
-
-    /// <summary>
-    /// Custom validation exception.
-    /// </summary>
-    public class ValidationException : Exception
-    {
-        public ValidationException(string message) : base(message) { }
-        public ValidationException(string message, Exception innerException)
-            : base(message, innerException) { }
-    }
+    }  
 }

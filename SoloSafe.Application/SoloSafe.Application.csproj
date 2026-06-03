@@ -19,10 +19,4 @@
     <ProjectReference Include="..\SoloSafe.Domain\SoloSafe.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Auth\Queries\" />
-    <Folder Include="Features\Users\" />
-    <Folder Include="Services\" />
-  </ItemGroup>
-
 </Project>

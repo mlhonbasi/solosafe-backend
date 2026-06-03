@@ -8,7 +8,7 @@ namespace SoloSafe.Application.Features.Alarms.Commands.UpdateStatus
 {
     public class UpdateStatusHandler(IAlarmRepository alarmRepository) : IRequestHandler<UpdateStatusCommand, AlarmDto>
     {
-        public async Task<AlarmDto> Handle(UpdateStatusCommand req, CancellationToken ct = default)
+        public async Task<AlarmDto> Handle(UpdateStatusCommand req, CancellationToken ct)
         {
             var alarm = await alarmRepository.GetByIdAsync(req.Id, ct)
                 ?? throw new KeyNotFoundException("Alarm kaydı bulunamadı.");

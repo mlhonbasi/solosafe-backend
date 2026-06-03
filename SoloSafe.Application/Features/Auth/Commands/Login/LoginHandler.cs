@@ -8,7 +8,7 @@ namespace SoloSafe.Application.Features.Auth.Commands.Login
 {
     public class LoginHandler(IUserRepository userRepository, ITokenService tokenService) : IRequestHandler<LoginCommand, AuthResponse>
     {
-        public async Task<AuthResponse> Handle(LoginCommand req, CancellationToken ct = default)
+        public async Task<AuthResponse> Handle(LoginCommand req, CancellationToken ct)
         {
             var user = await userRepository.GetByEmailAsync(req.Email, ct)
                 ?? throw new UnauthorizedAccessException("Geçersiz e-posta veya parola.");

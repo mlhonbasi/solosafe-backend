@@ -10,7 +10,7 @@ namespace SoloSafe.Application.Features.Auth.Commands.Register
 {
     public class RegisterHandler(IUserRepository userRepository, ITokenService  tokenService) : IRequestHandler<RegisterCommand, AuthResponse>
     {
-        public async Task<AuthResponse> Handle(RegisterCommand req, CancellationToken ct = default)
+        public async Task<AuthResponse> Handle(RegisterCommand req, CancellationToken ct)
         {
             var existing = await userRepository.GetByEmailAsync(req.Email, ct);
             if (existing is not null)

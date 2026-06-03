@@ -13,7 +13,7 @@ namespace SoloSafe.Application.Features.Alarms.Commands.TriggerAlarm
         IAlarmRepository alarmRepository,
         IAlarmNotifier alarmNotifier) : IRequestHandler<TriggerAlarmCommand, AlarmDto>
     {
-        public async Task<AlarmDto> Handle(TriggerAlarmCommand req, CancellationToken ct = default)
+        public async Task<AlarmDto> Handle(TriggerAlarmCommand req, CancellationToken ct)
         {
             var device = await deviceRepository.GetByIdentifierAsync(req.DeviceIdentifier, ct)
                 ?? throw new KeyNotFoundException(

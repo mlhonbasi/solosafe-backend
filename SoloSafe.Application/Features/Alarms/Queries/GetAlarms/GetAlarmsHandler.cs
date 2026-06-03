@@ -8,7 +8,7 @@ namespace SoloSafe.Application.Features.Alarms.Queries.GetAlarms
 {
     public class GetAlarmsHandler(IAlarmRepository alarmRepository) : IRequestHandler<GetAlarmsQuery, PagedResult<AlarmDto>>
     {
-        public async Task<PagedResult<AlarmDto>> Handle(GetAlarmsQuery query, CancellationToken ct = default)
+        public async Task<PagedResult<AlarmDto>> Handle(GetAlarmsQuery query, CancellationToken ct)
         {
             var validPage = Math.Max(1, query.Page);
             var validPageSize = Math.Clamp(query.PageSize, 1, 100);

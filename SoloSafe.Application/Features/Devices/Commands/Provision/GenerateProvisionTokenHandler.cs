@@ -12,7 +12,7 @@ namespace SoloSafe.Application.Features.Devices.Commands.Provision
         ITokenService tokenService,
         IConfiguration config) : IRequestHandler<GenerateProvisionTokenCommand, DeviceProvisionResponse>
     {
-        public async Task<DeviceProvisionResponse> Handle (GenerateProvisionTokenCommand req, CancellationToken ct = default)
+        public async Task<DeviceProvisionResponse> Handle (GenerateProvisionTokenCommand req, CancellationToken ct)
         {
             var device = await deviceRepository.GetByIdAsync(req.DeviceId, ct)
                ?? throw new KeyNotFoundException("Cihaz bulunamadı.");

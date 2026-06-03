@@ -8,7 +8,7 @@ namespace SoloSafe.Application.Features.Devices.Commands.RegisterDevice
 {
     public class RegisterDeviceHandler(IDeviceRepository deviceRepository) : IRequestHandler<RegisterDeviceCommand, DeviceDto>
     {
-        public async Task<DeviceDto> Handle(RegisterDeviceCommand req, CancellationToken ct = default)
+        public async Task<DeviceDto> Handle(RegisterDeviceCommand req, CancellationToken ct)
         {
             var existing = await deviceRepository.GetByIdentifierAsync(req.DeviceIdentifier, ct);
             if (existing is not null)

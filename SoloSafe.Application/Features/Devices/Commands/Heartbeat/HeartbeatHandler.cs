@@ -8,7 +8,7 @@ namespace SoloSafe.Application.Features.Devices.Commands.Heartbeat
 {
     public class HeartbeatHandler(IDeviceRepository deviceRepository, IAlarmNotifier alarmNotifier) : IRequestHandler<HeartbeatCommand, DeviceDto>
     {
-        public async Task<DeviceDto> Handle(HeartbeatCommand req, CancellationToken ct = default)
+        public async Task<DeviceDto> Handle(HeartbeatCommand req, CancellationToken ct)
         {
             var device = await deviceRepository.GetByIdAsync(req.Id, ct)
                 ?? throw new KeyNotFoundException("Cihaz bulunamadı.");

@@ -2,8 +2,6 @@
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using SoloSafe.Application.Behaviours;
-using SoloSafe.Application.Interfaces;
-using SoloSafe.Application.Services;
 using System.Reflection;
 
 namespace SoloSafe.Application
@@ -19,7 +17,7 @@ namespace SoloSafe.Application
                 cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
             });
 
-            services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+            services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
             return services;
         }
     }

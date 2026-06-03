@@ -1,7 +1,10 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using SoloSafe.Application.Behaviours;
 using SoloSafe.Application.Interfaces;
 using SoloSafe.Application.Services;
+using System.Reflection;
 
 namespace SoloSafe.Application
 {
@@ -9,10 +12,14 @@ namespace SoloSafe.Application
     {
         public static IServiceCollection AddApplication (this IServiceCollection services)
         {
-            services.AddScoped<IAlarmService, AlarmService>();
-            services.AddScoped<IAuthService, AuthService>();
-            services.AddScoped<IDeviceService, DeviceService>();
+            services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
+            services.AddMediatR(cfg =>
+            {
+                cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
+            });
+
+            services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
             return services;
         }
     }

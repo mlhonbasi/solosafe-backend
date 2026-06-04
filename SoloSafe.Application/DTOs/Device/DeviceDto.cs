@@ -9,6 +9,10 @@
         bool IsPhoneConnected,
         bool IsAlarmActive,
         DateTime? LastSeenAt,
-        DateTime RegisteredAt
+        DateTime RegisteredAt,
+        string? AddressText,
+        double? Latitude,
+        double? Longitude,
+        string? AccessNotes
     );
 }

@@ -6,6 +6,7 @@ using SoloSafe.Application.DTOs.Device;
 using SoloSafe.Application.Features.Devices.Commands.Heartbeat;
 using SoloSafe.Application.Features.Devices.Commands.Provision;
 using SoloSafe.Application.Features.Devices.Commands.RegisterDevice;
+using SoloSafe.Application.Features.Devices.Commands.UpdateDevice;
 using SoloSafe.Application.Features.Devices.Queries.GetMyDevices;
 
 namespace SoloSafe.API.Controllers
@@ -23,7 +24,15 @@ namespace SoloSafe.API.Controllers
         public async Task<ActionResult<DeviceDto>> Register(
             [FromBody] RegisterDeviceRequest req, CancellationToken ct)
         {
-            var command = new RegisterDeviceCommand(CurrentUserId, req.DeviceIdentifier, req.Name);
+            var command = new RegisterDeviceCommand(
+                CurrentUserId,
+                req.DeviceIdentifier,
+                req.Name,
+                req.AddressText,
+                req.Latitude,
+                req.Longitude,
+                req.AccessNotes
+            );
             var result = await mediator.Send(command, ct);
             return CreatedAtAction(nameof(GetMyDevices), result);
         }
@@ -34,9 +43,9 @@ namespace SoloSafe.API.Controllers
         {
             var query = new GetMyDevicesQuery(CurrentUserId);
 
-            return Ok(await mediator.Send(query,ct));
+            return Ok(await mediator.Send(query, ct));
         }
-            
+
 
         /// <summary>POST /api/devices/{id}/heartbeat — NodeMCU durum güncellemesi</summary>
         [HttpPost("{id:guid}/heartbeat")]
@@ -66,6 +75,28 @@ namespace SoloSafe.API.Controllers
             var ownerId = User.GetSubjectId();
 
             var command = new GenerateProvisionTokenCommand(id, ownerId);
+            var result = await mediator.Send(command, ct);
+            return Ok(result);
+        }
+
+        /// <summary>PATCH /api/devices/{id}</summary>
+        [HttpPatch("{id:guid}")]
+        public async Task<ActionResult<DeviceDto>> UpdateDevice(Guid id, [FromBody] UpdateDeviceDto req, CancellationToken ct)
+        {
+            if (!User.IsUserToken())
+                return Forbid();
+
+            var ownerId = User.GetOwnerId();
+
+            var command = new UpdateDeviceCommand(
+                id, 
+                ownerId, 
+                req.Name, 
+                req.AddressText, 
+                req.Latitude, 
+                req.Longitude, 
+                req.AccessNotes);
+            
             var result = await mediator.Send(command, ct);
             return Ok(result);
         }

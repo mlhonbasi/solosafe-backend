@@ -72,6 +72,12 @@ namespace SoloSafe.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AccessNotes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("AddressText")
+                        .HasColumnType("text");
+
                     b.Property<int>("BatteryLevel")
                         .HasColumnType("integer");
 
@@ -97,6 +103,12 @@ namespace SoloSafe.Infrastructure.Migrations
 
                     b.Property<DateTime?>("LastSeenAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
 
                     b.Property<string>("Name")
                         .IsRequired()

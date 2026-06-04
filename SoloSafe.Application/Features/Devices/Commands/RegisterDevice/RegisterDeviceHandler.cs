@@ -19,7 +19,11 @@ namespace SoloSafe.Application.Features.Devices.Commands.RegisterDevice
             {
                 DeviceIdentifier = req.DeviceIdentifier,
                 Name = req.Name,
-                OwnerId = req.OwnerId
+                OwnerId = req.OwnerId,
+                AddressText = req.AddressText,
+                Latitude = req.Latitude,
+                Longitude = req.Longitude,
+                AccessNotes = req.AccessNotes,
             };
 
             await deviceRepository.CreateAsync(device, ct);

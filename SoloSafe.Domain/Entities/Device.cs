@@ -12,6 +12,12 @@
         public User Owner { get; set; } = null!;
         public DateTime RegisteredAt { get; set; } = DateTime.UtcNow;
 
+        // Konum bilgisi
+        public string? AddressText { get; set; }
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
+        public string? AccessNotes { get; set; }
+
         // Son bilinen donanım durumu
         public int BatteryLevel { get; set; }
         public bool IsPhoneConnected { get; set; }

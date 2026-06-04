@@ -13,7 +13,7 @@ namespace SoloSafe.Application.Extensions
         public static DeviceDto ToDto(this Device d) => new(
             d.Id, d.DeviceIdentifier, d.Name, d.IsActive,
             d.BatteryLevel, d.IsPhoneConnected, d.IsAlarmActive,
-            d.LastSeenAt, d.RegisteredAt);
+            d.LastSeenAt, d.RegisteredAt , d.AddressText, d.Latitude, d.Longitude, d.AccessNotes);
 
         public static AlarmDto ToDto(this Alarm a, string deviceName) => new(
             a.Id, a.DeviceId, deviceName, a.ShakeIntensity,

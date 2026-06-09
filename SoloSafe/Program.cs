@@ -1,14 +1,15 @@
-﻿using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Builder; // <-- Add this using directive
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SoloSafe.API.Middleware;
 using SoloSafe.Application;
 using SoloSafe.Infrastructure;
 using SoloSafe.Infrastructure.Hubs;
-using Swashbuckle.AspNetCore.SwaggerUI; // Add this if you use SwaggerUIOptions
 using Swashbuckle.AspNetCore.SwaggerGen; // Add this if you use SwaggerGenOptions
-using Microsoft.AspNetCore.Builder; // <-- Add this using directive
+using Swashbuckle.AspNetCore.SwaggerUI; // Add this if you use SwaggerUIOptions
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
 
 namespace SoloSafe
 {

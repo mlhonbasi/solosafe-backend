@@ -18,5 +18,21 @@ namespace SoloSafe.Application.Extensions
         public static AlarmDto ToDto(this Alarm a, string deviceName) => new(
             a.Id, a.DeviceId, deviceName, a.ShakeIntensity,
             a.Status, a.TriggeredAt, a.ResolvedAt, a.Notes);
+
+        public static NearbyDeviceDto ToNearbyDto(this Device device, double distanceKm)
+            => new(
+                device.Id,
+                device.Name,
+                device.AddressText,
+                device.Latitude!.Value,
+                device.Longitude!.Value,
+                device.AccessNotes,
+                device.Owner.FullName,
+                device.Owner.PhoneNumber,
+                device.LastSeenAt,
+                device.IsAlarmActive,
+                device.BatteryLevel,
+                distanceKm
+            );
     }
 }

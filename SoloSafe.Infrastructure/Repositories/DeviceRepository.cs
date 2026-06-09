@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SoloSafe.Application.Common.Geo;
 using SoloSafe.Domain.Entities;
 using SoloSafe.Domain.Interfaces;
+using SoloSafe.Domain.ValueObjects;
 using SoloSafe.Infrastructure.Data;
 
 namespace SoloSafe.Infrastructure.Repositories
@@ -29,6 +31,16 @@ namespace SoloSafe.Infrastructure.Repositories
         {
             dbContext.Devices.Update(device);
             await dbContext.SaveChangesAsync(ct);
+        }
+
+        public async Task<IReadOnlyList<Device>> GetDevicesWithinBoundsAsync(BoundingBox bounds, CancellationToken ct)
+        {
+            return await dbContext.Devices
+                .Include(d => d.Owner)
+                .Where(d => d.Latitude != null && d.Longitude != null)
+                .Where(d => d.Latitude >= bounds.MinLat && d.Latitude <= bounds.MaxLat)
+                .Where(d => d.Longitude >= bounds.MinLng && d.Longitude <= bounds.MaxLng).ToListAsync(ct);
+
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+﻿using Microsoft.AspNetCore.SignalR;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
 namespace SoloSafe.API.Extensions
@@ -44,6 +45,16 @@ namespace SoloSafe.API.Extensions
                 return Guid.Parse(ownerId);
             }
             return user.GetSubjectId();
+        }
+
+        public static string GetRole(this ClaimsPrincipal user)
+        {
+            var role = user.FindFirstValue(ClaimTypes.Role);
+
+            if (string.IsNullOrEmpty(role))
+                throw new UnauthorizedAccessException("Role claim missing");
+
+            return role;
         }
     }
 }

@@ -8,6 +8,8 @@ using SoloSafe.Application.Features.Devices.Commands.Provision;
 using SoloSafe.Application.Features.Devices.Commands.RegisterDevice;
 using SoloSafe.Application.Features.Devices.Commands.UpdateDevice;
 using SoloSafe.Application.Features.Devices.Queries.GetMyDevices;
+using SoloSafe.Application.Features.Devices.Queries.GetNearbyDevices;
+using SoloSafe.Domain.Enums;
 
 namespace SoloSafe.API.Controllers
 {
@@ -89,15 +91,24 @@ namespace SoloSafe.API.Controllers
             var ownerId = User.GetOwnerId();
 
             var command = new UpdateDeviceCommand(
-                id, 
-                ownerId, 
-                req.Name, 
-                req.AddressText, 
-                req.Latitude, 
-                req.Longitude, 
+                id,
+                ownerId,
+                req.Name,
+                req.AddressText,
+                req.Latitude,
+                req.Longitude,
                 req.AccessNotes);
-            
+
             var result = await mediator.Send(command, ct);
+            return Ok(result);
+        }
+
+        [HttpGet("nearby")]
+        [Authorize(Roles = "SearchAndRescue")]
+        public async Task<ActionResult<IReadOnlyList<NearbyDeviceDto>>> Nearby([FromQuery] GetNearbyDevicesQuery req, CancellationToken ct)
+        {
+            var result = await mediator.Send(req, ct);
+
             return Ok(result);
         }
     }

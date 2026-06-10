@@ -22,6 +22,7 @@ namespace SoloSafe.Application.Extensions
         public static NearbyDeviceDto ToNearbyDto(this Device device, double distanceKm)
             => new(
                 device.Id,
+                device.DeviceIdentifier,
                 device.Name,
                 device.AddressText,
                 device.Latitude!.Value,

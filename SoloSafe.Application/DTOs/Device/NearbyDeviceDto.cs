@@ -2,6 +2,7 @@
 {
     public record NearbyDeviceDto(
         Guid Id,
+        string DeviceIdentifier,
         string Name,
         string? AddressText,
         double Latitude,

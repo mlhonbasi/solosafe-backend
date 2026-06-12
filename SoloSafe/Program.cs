@@ -4,6 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SoloSafe.API.Middleware;
 using SoloSafe.Application;
+using SoloSafe.Application.Common.Settings;
 using SoloSafe.Infrastructure;
 using SoloSafe.Infrastructure.Hubs;
 using Swashbuckle.AspNetCore.SwaggerGen; // Add this if you use SwaggerGenOptions
@@ -23,6 +24,7 @@ namespace SoloSafe
             builder.Services.AddApplication();
             builder.Services.AddTransient<ExceptionHandlingMiddleware>();
 
+            builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
             // ── JWT
             var jwtKey = builder.Configuration["Jwt:Key"]
                 ?? throw new InvalidOperationException("Jwt:Key yapılandırması eksik.");

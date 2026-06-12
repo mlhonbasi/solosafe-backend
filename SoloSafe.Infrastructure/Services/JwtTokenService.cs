@@ -1,10 +1,11 @@
-﻿using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using SoloSafe.Application.Interfaces;
 using SoloSafe.Domain.Entities;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace SoloSafe.Infrastructure.Services
 {
@@ -63,6 +64,14 @@ namespace SoloSafe.Infrastructure.Services
                 signingCredentials: creds
             );
             return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+        public (string PlainToken, string TokenHash) GenerateRefreshToken()
+        {
+            var bytes = RandomNumberGenerator.GetBytes(32); // 256 bit
+            var plain = Convert.ToBase64String(bytes);
+            var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(plain))).ToLowerInvariant();
+            return (plain, hash);
         }
     }
 }

@@ -26,6 +26,7 @@ namespace SoloSafe.Infrastructure
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IDeviceRepository, DeviceRepository>();
             services.AddScoped<IAlarmRepository, AlarmRepository>();
+            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
             // Infrastructure servisleri (Application interface → Infrastructure impl)
             services.AddScoped<ITokenService, JwtTokenService>();

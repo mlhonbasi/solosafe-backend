@@ -9,6 +9,7 @@ namespace SoloSafe.Infrastructure.Data
         public DbSet<User> Users => Set<User>();
         public DbSet<Device> Devices => Set<Device>();
         public DbSet<Alarm> Alarms => Set<Alarm>();
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -43,6 +44,20 @@ namespace SoloSafe.Infrastructure.Data
                  .WithMany(d => d.Alarms)
                  .HasForeignKey(x => x.DeviceId)
                  .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<RefreshToken>(e =>
+            {
+                e.HasKey(x => x.Id);
+                e.HasIndex(x => x.TokenHash).IsUnique();
+                e.HasIndex(x => x.UserId);
+                e.Property(x => x.TokenHash)
+                    .HasMaxLength(64)
+                    .IsRequired();
+                e.HasOne(x => x.User)
+                    .WithMany()
+                    .HasForeignKey(x => x.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

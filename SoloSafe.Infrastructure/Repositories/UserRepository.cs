@@ -10,8 +10,8 @@ namespace SoloSafe.Infrastructure.Repositories
         public Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default)
             => dbContext.Users.FirstOrDefaultAsync(u => u.Id == id && u.IsActive, ct);
 
-        public Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
-            => dbContext.Users.FirstOrDefaultAsync(u => u.Email == email.ToLower(), ct);
+        public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
+            => await dbContext.Users.FirstOrDefaultAsync(u => u.Email == email.ToLower(), ct);
 
         public async Task<User> CreateAsync(User user, CancellationToken ct = default)
         {

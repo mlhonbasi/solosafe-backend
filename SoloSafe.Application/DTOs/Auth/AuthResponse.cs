@@ -3,7 +3,8 @@
 namespace SoloSafe.Application.DTOs.Auth
 {
     public record AuthResponse(
-        string Token,
+        string AccessToken,
+        string RefreshToken,
         UserDto User
     );
 }

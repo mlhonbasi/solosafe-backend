@@ -1,12 +1,17 @@
 ﻿using MediatR;
+using Microsoft.Extensions.Configuration;
+using SoloSafe.Application.Common.Auth;
 using SoloSafe.Application.DTOs.Auth;
 using SoloSafe.Application.Extensions;
 using SoloSafe.Application.Interfaces;
+using SoloSafe.Domain.Entities;
 using SoloSafe.Domain.Interfaces;
 
 namespace SoloSafe.Application.Features.Auth.Commands.Login
 {
-    public class LoginHandler(IUserRepository userRepository, ITokenService tokenService) : IRequestHandler<LoginCommand, AuthResponse>
+    public class LoginHandler(
+        IUserRepository userRepository, 
+        IAuthTokenIssuer authTokenIssuer) : IRequestHandler<LoginCommand, AuthResponse>
     {
         public async Task<AuthResponse> Handle(LoginCommand req, CancellationToken ct)
         {
@@ -16,7 +21,7 @@ namespace SoloSafe.Application.Features.Auth.Commands.Login
             if (!BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
                 throw new UnauthorizedAccessException("Geçersiz e-posta veya parola.");
 
-            return new AuthResponse(tokenService.GenerateToken(user), user.ToDto());
+           return await authTokenIssuer.IssueAsync(user, ct);
         }
     }
 }

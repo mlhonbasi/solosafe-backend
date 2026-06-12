@@ -1,4 +1,8 @@
 ﻿using MediatR;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using SoloSafe.Application.Common.Auth;
+using SoloSafe.Application.Common.Settings;
 using SoloSafe.Application.DTOs.Auth;
 using SoloSafe.Application.Extensions;
 using SoloSafe.Application.Interfaces;
@@ -8,7 +12,9 @@ using SoloSafe.Domain.Interfaces;
 
 namespace SoloSafe.Application.Features.Auth.Commands.Register
 {
-    public class RegisterHandler(IUserRepository userRepository, ITokenService  tokenService) : IRequestHandler<RegisterCommand, AuthResponse>
+    public class RegisterHandler(
+        IUserRepository userRepository, 
+        IAuthTokenIssuer authTokenIssuer) : IRequestHandler<RegisterCommand, AuthResponse>
     {
         public async Task<AuthResponse> Handle(RegisterCommand req, CancellationToken ct)
         {
@@ -26,7 +32,8 @@ namespace SoloSafe.Application.Features.Auth.Commands.Register
             };
 
             await userRepository.CreateAsync(user, ct);
-            return new AuthResponse(tokenService.GenerateToken(user), user.ToDto());
+
+            return await authTokenIssuer.IssueAsync(user,ct);
         }
     }
 }

@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using SoloSafe.Application.Behaviours;
+using SoloSafe.Application.Common.Auth;
 using System.Reflection;
 
 namespace SoloSafe.Application
@@ -18,6 +19,9 @@ namespace SoloSafe.Application
             });
 
             services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
+
+            services.AddScoped<IAuthTokenIssuer, AuthTokenIssuer>();
+
             return services;
         }
     }

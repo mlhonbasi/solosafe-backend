@@ -10,7 +10,7 @@ namespace SoloSafe.Infrastructure.Repositories
     {
         public async Task<RefreshToken> CreateAsync (RefreshToken refreshToken, CancellationToken ct = default)
         {
-             await dbContext.AddAsync(refreshToken);
+            await dbContext.AddAsync(refreshToken);
             await dbContext.SaveChangesAsync(ct);
             return refreshToken;
         }

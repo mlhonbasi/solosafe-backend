@@ -70,8 +70,15 @@ namespace SoloSafe.Infrastructure.Services
         {
             var bytes = RandomNumberGenerator.GetBytes(32); // 256 bit
             var plain = Convert.ToBase64String(bytes);
-            var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(plain))).ToLowerInvariant();
+            var hash = HashRefreshToken(plain);
             return (plain, hash);
+        }
+
+        public string HashRefreshToken(string plainToken)
+        {
+            return Convert.ToHexString(
+                    SHA256.HashData(Encoding.UTF8.GetBytes(plainToken)))
+                    .ToLowerInvariant();
         }
     }
 }

@@ -11,5 +11,6 @@ namespace SoloSafe.Application.Interfaces
         string GenerateToken(User user);
         string GenerateDeviceToken(Device device);
         (string PlainToken, string TokenHash) GenerateRefreshToken();
+        string HashRefreshToken(string plainToken);
     }
 }

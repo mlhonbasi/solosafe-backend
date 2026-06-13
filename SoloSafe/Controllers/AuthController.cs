@@ -1,7 +1,9 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SoloSafe.Application.DTOs.Auth;
 using SoloSafe.Application.Features.Auth.Commands.Login;
+using SoloSafe.Application.Features.Auth.Commands.Refresh;
 using SoloSafe.Application.Features.Auth.Commands.Register;
 
 namespace SoloSafe.API.Controllers
@@ -27,6 +29,14 @@ namespace SoloSafe.API.Controllers
         {
             var result = await mediator.Send(req, ct);
             return Ok(result);
+        }
+
+        [HttpPost("refresh")]
+        [AllowAnonymous]
+        public async Task<ActionResult<AuthResponse>> Refresh(RefreshTokenCommand req, CancellationToken ct)
+        {
+            var response = await mediator.Send(req, ct);
+            return Ok(response);
         }
     }
 }

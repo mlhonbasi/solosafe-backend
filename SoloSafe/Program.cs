@@ -22,6 +22,9 @@ namespace SoloSafe
 
             builder.Services.AddInfrastructure(builder.Configuration);
             builder.Services.AddApplication();
+
+            builder.Services.AddProblemDetails();
+
             builder.Services.AddTransient<ExceptionHandlingMiddleware>();
 
             builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));

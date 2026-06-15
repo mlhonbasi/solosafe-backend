@@ -1,5 +1,7 @@
 ﻿using MediatR;
 using SoloSafe.Application.Common.Auth;
+using SoloSafe.Application.Common.Errors;
+using SoloSafe.Application.Common.Results;
 using SoloSafe.Application.DTOs.Auth;
 using SoloSafe.Application.Interfaces;
 using SoloSafe.Domain.Interfaces;
@@ -10,22 +12,32 @@ namespace SoloSafe.Application.Features.Auth.Commands.Refresh
         IRefreshTokenRepository refreshTokenRepository,
         IUserRepository userRepository,
         IAuthTokenIssuer authTokenIssuer,
-        ITokenService tokenService) : IRequestHandler<RefreshTokenCommand, AuthResponse>
+        ITokenService tokenService) : IRequestHandler<RefreshTokenCommand, Result<AuthResponse>>
     {
-        public async Task<AuthResponse> Handle(RefreshTokenCommand command, CancellationToken ct)
+        public async Task<Result<AuthResponse>> Handle(RefreshTokenCommand command, CancellationToken ct)
         {
             var hash = tokenService.HashRefreshToken(command.Token);
 
             var existing = await refreshTokenRepository.GetByHashAsync(hash, ct);
 
             if (existing is null || !existing.IsUsable)
-                throw new UnauthorizedAccessException("Geçersiz veya süresi dolmuş token.");
-
-            var user = await userRepository.GetByIdAsync(existing.UserId, ct)
-            ?? throw new UnauthorizedAccessException("Geçersiz veya süresi dolmuş token.");
+            {
+                if (existing is not null && existing.IsRevoked)
+                {
+                    await refreshTokenRepository.RevokeAllForUserAsync(existing.UserId, ct);
+                }
+                return Result<AuthResponse>.Failure(AuthErrors.InvalidRefreshToken);
+            }
+                
+            var user = await userRepository.GetByIdAsync(existing.UserId, ct);
+            
+            if(user is null)
+                return Result<AuthResponse>.Failure(AuthErrors.InvalidRefreshToken);
 
             await refreshTokenRepository.RevokeAsync(existing, ct);
-            return await authTokenIssuer.IssueAsync(user, ct);
+
+            var response = await authTokenIssuer.IssueAsync(user, ct);
+            return Result<AuthResponse>.Success(response);
 
         }
     }

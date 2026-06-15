@@ -2,6 +2,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using SoloSafe.Application.Common.Auth;
+using SoloSafe.Application.Common.Errors;
+using SoloSafe.Application.Common.Results;
 using SoloSafe.Application.Common.Settings;
 using SoloSafe.Application.DTOs.Auth;
 using SoloSafe.Application.Extensions;
@@ -14,18 +16,20 @@ namespace SoloSafe.Application.Features.Auth.Commands.Register
 {
     public class RegisterHandler(
         IUserRepository userRepository, 
-        IAuthTokenIssuer authTokenIssuer) : IRequestHandler<RegisterCommand, AuthResponse>
+        IAuthTokenIssuer authTokenIssuer) : IRequestHandler<RegisterCommand, Result<AuthResponse>>
     {
-        public async Task<AuthResponse> Handle(RegisterCommand req, CancellationToken ct)
+        public async Task<Result<AuthResponse>> Handle(RegisterCommand req, CancellationToken ct)
         {
-            var existing = await userRepository.GetByEmailAsync(req.Email, ct);
+            var normalizedEmail = req.Email.ToLower();
+
+            var existing = await userRepository.GetByEmailAsync(normalizedEmail, ct);
             if (existing is not null)
-                throw new InvalidOperationException("Bu e-posta adresi zaten kayıtlı.");
+                return Result<AuthResponse>.Failure(AuthErrors.EmailAlreadyExists);
 
             var user = new User
             {
                 FullName = req.FullName,
-                Email = req.Email.ToLower(),
+                Email = normalizedEmail,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password),
                 PhoneNumber = req.PhoneNumber,
                 Role = UserRole.DeviceOwner
@@ -33,7 +37,8 @@ namespace SoloSafe.Application.Features.Auth.Commands.Register
 
             await userRepository.CreateAsync(user, ct);
 
-            return await authTokenIssuer.IssueAsync(user,ct);
+            var response = await authTokenIssuer.IssueAsync(user,ct);
+            return Result<AuthResponse>.Success(response);
         }
     }
 }

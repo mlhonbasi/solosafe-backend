@@ -1,14 +1,13 @@
-﻿using System.Net;
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentValidation;
-using FluentValidation.Results;
+using Microsoft.AspNetCore.Mvc;
 
 namespace SoloSafe.API.Middleware
 {
     /// <summary>
     /// Global exception handling middleware.
-    /// Tüm unhandled exceptions'ları yakalar ve standart hata response'u döner.
+    /// Catches unhandled exceptions and returns RFC 7807 ProblemDetails responses.
     /// </summary>
     public class ExceptionHandlingMiddleware(ILogger<ExceptionHandlingMiddleware> logger) : IMiddleware
     {
@@ -27,9 +26,9 @@ namespace SoloSafe.API.Middleware
             }
             catch (Exception ex)
             {
-                // Log the exception with full context
-                logger.LogError(ex, "Unhandled exception occurred. Path: {Path}, Method: {Method}",
-                    context.Request.Path, context.Request.Method);
+                logger.LogError(ex,
+                    "Unhandled exception. Path: {Path}, Method: {Method}, TraceId: {TraceId}",
+                    context.Request.Path, context.Request.Method, context.TraceIdentifier);
 
                 await HandleExceptionAsync(context, ex);
             }
@@ -37,69 +36,64 @@ namespace SoloSafe.API.Middleware
 
         private static Task HandleExceptionAsync(HttpContext context, Exception ex)
         {
-            // Response zaten başladıysa (headers sent) işlem yapamayız
             if (context.Response.HasStarted)
-            {
                 return Task.CompletedTask;
-            }
 
-            var (status, message, title) = ex switch
+            // FluentValidation hataları için özel RFC 7807 extension'ı kullanılır
+            if (ex is ValidationException ve)
+                return WriteValidationProblem(context, ve);
+
+            var (status, title, detail) = ex switch
             {
-                KeyNotFoundException =>
-                    (HttpStatusCode.NotFound, ex.Message, "Not Found"),
+                // Legacy catch'ler — Devices/Alarms feature'ları hâlâ exception fırlatıyor.
+                // Result pattern'e migrate olunca bu blok daralacak.
+                KeyNotFoundException => (StatusCodes.Status404NotFound, "Not Found", ex.Message),
+                UnauthorizedAccessException => (StatusCodes.Status403Forbidden, "Forbidden", "Bu işlemi yapma yetkiniz yoktur."),
+                InvalidOperationException => (StatusCodes.Status409Conflict, "Conflict", ex.Message),
+                ArgumentException => (StatusCodes.Status400BadRequest, "Bad Request", ex.Message),
 
-                UnauthorizedAccessException =>
-                    (HttpStatusCode.Forbidden, "Bu işlemi yapma yetkiniz yoktur.", "Access Denied"),
-
-                InvalidOperationException =>
-                    (HttpStatusCode.Conflict, ex.Message, "Conflict"),
-
-                ArgumentException =>
-                    (HttpStatusCode.BadRequest, ex.Message, "Invalid Argument"),
-
-                ValidationException ve =>
-                    (HttpStatusCode.BadRequest,
-                        string.Join(" | ", ve.Errors.Select(e => $"{e.PropertyName}: {e.ErrorMessage}")),
-                    "Validation Failed"),
-
-                _ => (HttpStatusCode.InternalServerError,
-                    "Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyiniz.",
-                    "Internal Server Error")
+                // Unhandled — iç detay client'a sızdırılmaz, sadece log'da
+                _ => (StatusCodes.Status500InternalServerError,
+                      "Internal Server Error",
+                      "Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyiniz.")
             };
 
-            var errorResponse = new ErrorResponse
-            {
-                Title = title,
-                Message = message,
-                StatusCode = (int)status,
-                Timestamp = DateTime.UtcNow,
-                TraceId = context.TraceIdentifier // Request'i izlemek için
-            };
-
-            context.Response.ContentType = "application/json";
-            context.Response.StatusCode = (int)status;
-
-            return context.Response.WriteAsJsonAsync(errorResponse, JsonOptions);
+            return WriteProblem(context, status, title, detail);
         }
-        /// <summary>
-        /// Standart hata response modeli.
-        /// </summary>
-        private class ErrorResponse
+
+        private static Task WriteProblem(HttpContext context, int status, string title, string detail)
         {
-            /// <summary>Hata başlığı</summary>
-            public string Title { get; set; } = string.Empty;
+            var problem = new ProblemDetails
+            {
+                Status = status,
+                Title = title,
+                Detail = detail
+            };
+            problem.Extensions["traceId"] = context.TraceIdentifier;
+            problem.Extensions["timestamp"] = DateTime.UtcNow;
 
-            /// <summary>Detaylı hata mesajı</summary>
-            public string Message { get; set; } = string.Empty;
-
-            /// <summary>HTTP status code</summary>
-            public int StatusCode { get; set; }
-
-            /// <summary>Hata oluşturma zamanı</summary>
-            public DateTime Timestamp { get; set; }
-
-            /// <summary>Request'i izlemek için unique identifier</summary>
-            public string TraceId { get; set; } = string.Empty;
+            context.Response.StatusCode = status;
+            context.Response.ContentType = "application/problem+json";
+            return context.Response.WriteAsJsonAsync(problem, JsonOptions);
         }
-    }  
+
+        private static Task WriteValidationProblem(HttpContext context, ValidationException ex)
+        {
+            var errors = ex.Errors
+                .GroupBy(e => e.PropertyName)
+                .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray());
+
+            var problem = new ValidationProblemDetails(errors)
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Bir veya daha fazla doğrulama hatası oluştu."
+            };
+            problem.Extensions["traceId"] = context.TraceIdentifier;
+            problem.Extensions["timestamp"] = DateTime.UtcNow;
+
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            context.Response.ContentType = "application/problem+json";
+            return context.Response.WriteAsJsonAsync(problem, JsonOptions);
+        }
+    }
 }

@@ -27,5 +27,14 @@ namespace SoloSafe.Infrastructure.Repositories
 
             await dbContext.SaveChangesAsync(ct);
         }
+
+        public async Task RevokeAllForUserAsync(Guid userId, CancellationToken ct = default)
+        {
+            await dbContext.RefreshTokens
+                .Where(x => x.UserId == userId && x.RevokedAt == null)
+                .ExecuteUpdateAsync(
+                    s => s.SetProperty(x => x.RevokedAt, DateTime.UtcNow),
+                    ct);
+        }
     }
 }

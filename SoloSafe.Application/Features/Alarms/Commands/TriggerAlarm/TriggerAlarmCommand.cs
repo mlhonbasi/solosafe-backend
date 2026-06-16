@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using SoloSafe.Application.Common.Results;
 using SoloSafe.Application.DTOs.Alarms;
 
 namespace SoloSafe.Application.Features.Alarms.Commands.TriggerAlarm
@@ -7,6 +8,5 @@ namespace SoloSafe.Application.Features.Alarms.Commands.TriggerAlarm
         string DeviceIdentifier,
         float ShakeIntensity,
         Guid OwnerId,
-        Guid? AuthorizedDeviceId) : 
-        IRequest<AlarmDto> { }
+        Guid? AuthorizedDeviceId) : IRequest<Result<AlarmDto>>;
 }

@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using SoloSafe.Application.Common.Results;
 using SoloSafe.Application.DTOs.Device;
 
 namespace SoloSafe.Application.Features.Devices.Commands.UpdateDevice
@@ -10,6 +11,5 @@ namespace SoloSafe.Application.Features.Devices.Commands.UpdateDevice
         string? AddressText,
         double? Latitude,
         double? Longitude,
-        string? AccessNotes) : 
-        IRequest<DeviceDto> { }
+        string? AccessNotes) : IRequest<Result<DeviceDto>>;
 }

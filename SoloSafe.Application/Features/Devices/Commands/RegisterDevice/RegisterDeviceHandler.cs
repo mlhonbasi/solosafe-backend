@@ -1,4 +1,6 @@
 ﻿using MediatR;
+using SoloSafe.Application.Common.Errors;
+using SoloSafe.Application.Common.Results;
 using SoloSafe.Application.DTOs.Device;
 using SoloSafe.Application.Extensions;
 using SoloSafe.Domain.Entities;
@@ -6,28 +8,31 @@ using SoloSafe.Domain.Interfaces;
 
 namespace SoloSafe.Application.Features.Devices.Commands.RegisterDevice
 {
-    public class RegisterDeviceHandler(IDeviceRepository deviceRepository) : IRequestHandler<RegisterDeviceCommand, DeviceDto>
+    public class RegisterDeviceHandler(IDeviceRepository deviceRepository) : IRequestHandler<RegisterDeviceCommand, Result<DeviceDto>>
     {
-        public async Task<DeviceDto> Handle(RegisterDeviceCommand req, CancellationToken ct)
+        public async Task<Result<DeviceDto>> Handle(RegisterDeviceCommand command, CancellationToken ct)
         {
-            var existing = await deviceRepository.GetByIdentifierAsync(req.DeviceIdentifier, ct);
+            var existing = await deviceRepository.GetByIdentifierAsync(command.DeviceIdentifier, ct);
+
             if (existing is not null)
-                throw new InvalidOperationException(
-                    $"'{req.DeviceIdentifier}' kimliğiyle kayıtlı cihaz zaten mevcut.");
+                return Result<DeviceDto>.Failure(DeviceErrors.DuplicateIdentifier(command.DeviceIdentifier));
 
             var device = new Device
             {
-                DeviceIdentifier = req.DeviceIdentifier,
-                Name = req.Name,
-                OwnerId = req.OwnerId,
-                AddressText = req.AddressText,
-                Latitude = req.Latitude,
-                Longitude = req.Longitude,
-                AccessNotes = req.AccessNotes,
+                DeviceIdentifier = command.DeviceIdentifier,
+                Name = command.Name,
+                OwnerId = command.OwnerId,
+                AddressText = command.AddressText,
+                Latitude = command.Latitude,
+                Longitude = command.Longitude,
+                AccessNotes = command.AccessNotes,
             };
 
             await deviceRepository.CreateAsync(device, ct);
-            return device.ToDto();
+
+            var response = device.ToDto();
+
+            return Result<DeviceDto>.Success(response);
         }
     }
 }

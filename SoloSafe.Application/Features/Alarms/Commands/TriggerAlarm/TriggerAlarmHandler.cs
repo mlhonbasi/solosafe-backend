@@ -1,4 +1,6 @@
 ﻿using MediatR;
+using SoloSafe.Application.Common.Errors;
+using SoloSafe.Application.Common.Results;
 using SoloSafe.Application.DTOs.Alarms;
 using SoloSafe.Application.Extensions;
 using SoloSafe.Application.Interfaces;
@@ -11,28 +13,27 @@ namespace SoloSafe.Application.Features.Alarms.Commands.TriggerAlarm
     public class TriggerAlarmHandler(
         IDeviceRepository deviceRepository,
         IAlarmRepository alarmRepository,
-        IAlarmNotifier alarmNotifier) : IRequestHandler<TriggerAlarmCommand, AlarmDto>
+        IAlarmNotifier alarmNotifier) : IRequestHandler<TriggerAlarmCommand, Result<AlarmDto>>
     {
-        public async Task<AlarmDto> Handle(TriggerAlarmCommand req, CancellationToken ct)
+        public async Task<Result<AlarmDto>> Handle(TriggerAlarmCommand command, CancellationToken ct)
         {
-            var device = await deviceRepository.GetByIdentifierAsync(req.DeviceIdentifier, ct)
-                ?? throw new KeyNotFoundException(
-                    $"'{req.DeviceIdentifier}' kimliğiyle kayıtlı cihaz bulunamadı.");
+            var device = await deviceRepository.GetByIdentifierAsync(command.DeviceIdentifier, ct);
+
+            if (device is null)
+                return Result<AlarmDto>.Failure(DeviceErrors.NotFoundByIdentifier(command.DeviceIdentifier));
 
             // Owner check: cihaz bu user'a ait mi?
-            if (device.OwnerId != req.OwnerId)
-                throw new UnauthorizedAccessException(
-                    "Bu cihaz için alarm tetikleme yetkiniz yok.");
+            if (device.OwnerId != command.OwnerId)
+                return Result<AlarmDto>.Failure(DeviceErrors.NotOwned);
 
             // Device token check: device token sadece kendi cihazi icin alarm gonderebilir
-            if (req.AuthorizedDeviceId.HasValue && device.Id != req.AuthorizedDeviceId.Value)
-                throw new UnauthorizedAccessException(
-                    "Cihaz token'i başka cihaz için alarm tetikleyemez.");
+            if (command.AuthorizedDeviceId.HasValue && device.Id != command.AuthorizedDeviceId.Value)
+                return Result<AlarmDto>.Failure(AlarmErrors.DeviceMismatch);
 
             var alarm = new Alarm
             {
                 DeviceId = device.Id,
-                ShakeIntensity = req.ShakeIntensity,
+                ShakeIntensity = command.ShakeIntensity,
                 Status = AlarmStatus.Active
             };
 
@@ -42,9 +43,11 @@ namespace SoloSafe.Application.Features.Alarms.Commands.TriggerAlarm
             device.LastSeenAt = DateTime.UtcNow;
             await deviceRepository.UpdateAsync(device, ct);
 
-            await alarmNotifier.NotifyAlarmTriggeredAsync(req.OwnerId.ToString(), alarm.ToDto(device.Name), ct);
+            await alarmNotifier.NotifyAlarmTriggeredAsync(command.OwnerId.ToString(), alarm.ToDto(device.Name), ct);
 
-            return alarm.ToDto(device.Name);
+            var response = alarm.ToDto(device.Name);
+
+            return Result<AlarmDto>.Success(response);
         }
     }
 }

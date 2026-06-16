@@ -1,8 +1,11 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using SoloSafe.Application.Common.Errors;
+using SoloSafe.Application.Common.Results;
+using SoloSafe.Application.Common.Settings;
 using SoloSafe.Application.DTOs.Device;
 using SoloSafe.Application.Interfaces;
-using SoloSafe.Domain.Entities;
 using SoloSafe.Domain.Interfaces;
 
 namespace SoloSafe.Application.Features.Devices.Commands.Provision
@@ -10,21 +13,25 @@ namespace SoloSafe.Application.Features.Devices.Commands.Provision
     public class GenerateProvisionTokenHandler(
         IDeviceRepository deviceRepository,
         ITokenService tokenService,
-        IConfiguration config) : IRequestHandler<GenerateProvisionTokenCommand, DeviceProvisionResponse>
+        IOptions<JwtSettings> jwtSettings) : IRequestHandler<GenerateProvisionTokenCommand, Result<DeviceProvisionResponse>>
     {
-        public async Task<DeviceProvisionResponse> Handle (GenerateProvisionTokenCommand req, CancellationToken ct)
+        private readonly JwtSettings _jwtSettings = jwtSettings.Value;
+        public async Task<Result<DeviceProvisionResponse>> Handle (GenerateProvisionTokenCommand command, CancellationToken ct)
         {
-            var device = await deviceRepository.GetByIdAsync(req.DeviceId, ct)
-               ?? throw new KeyNotFoundException("Cihaz bulunamadı.");
+            var device = await deviceRepository.GetByIdAsync(command.DeviceId, ct);
 
-            if (device.OwnerId != req.OwnerId)
-                throw new UnauthorizedAccessException("Bu cihaz size ait değil.");
+            if (device is null)
+                return Result<DeviceProvisionResponse>.Failure(DeviceErrors.NotFound);
+
+            if (device.OwnerId != command.OwnerId)
+                return Result<DeviceProvisionResponse>.Failure(DeviceErrors.NotOwned);
 
             var token = tokenService.GenerateDeviceToken(device);
-            var expiresAt = DateTime.UtcNow.AddDays(
-                double.Parse(config["Jwt:DeviceExpiresInDays"] ?? "365"));
+            var expiresAt = DateTime.UtcNow.AddDays(_jwtSettings.DeviceExpiresInDays);
 
-            return new DeviceProvisionResponse(token, expiresAt);
+            var response = new DeviceProvisionResponse(token, expiresAt);
+
+            return Result<DeviceProvisionResponse>.Success(response);
         }
     }
 }

@@ -1,15 +1,17 @@
 ﻿using MediatR;
 using SoloSafe.Application.Common.Geo;
+using SoloSafe.Application.Common.Results;
 using SoloSafe.Application.DTOs.Device;
 using SoloSafe.Application.Extensions;
 using SoloSafe.Domain.Interfaces;
+using System.Collections.Generic;
 
 namespace SoloSafe.Application.Features.Devices.Queries.GetNearbyDevices
 {
-    public class GetNearbyDevicesHandler(IDeviceRepository deviceRepository) : IRequestHandler<GetNearbyDevicesQuery, IReadOnlyList<NearbyDeviceDto>>
+    public class GetNearbyDevicesHandler(IDeviceRepository deviceRepository) : IRequestHandler<GetNearbyDevicesQuery, Result<IReadOnlyList<NearbyDeviceDto>>>
     {
         
-        public async Task<IReadOnlyList<NearbyDeviceDto>> Handle(GetNearbyDevicesQuery query, CancellationToken ct)
+        public async Task<Result<IReadOnlyList<NearbyDeviceDto>>> Handle(GetNearbyDevicesQuery query, CancellationToken ct)
         {
             var bounds = GeoCalculator.GetBoundingBox(query.Radius, query.Latitude, query.Longitude);
 
@@ -23,7 +25,9 @@ namespace SoloSafe.Application.Features.Devices.Queries.GetNearbyDevices
                 .Select(x => x.Device.ToNearbyDto(x.Distance))
                 .ToList();
 
-            return nearbyDevices.AsReadOnly();
+            var response = nearbyDevices.AsReadOnly();
+
+            return Result<IReadOnlyList<NearbyDeviceDto>>.Success(response);
         }
     }
 }

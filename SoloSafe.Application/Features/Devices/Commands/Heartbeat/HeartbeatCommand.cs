@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using SoloSafe.Application.Common.Results;
 using SoloSafe.Application.DTOs.Device;
 
 namespace SoloSafe.Application.Features.Devices.Commands.Heartbeat
@@ -8,6 +9,5 @@ namespace SoloSafe.Application.Features.Devices.Commands.Heartbeat
         Guid OwnerId,
         int BatteryLevel,
         bool IsPhoneConnected,
-        bool IsAlarmActive) : 
-        IRequest<DeviceDto> { }
+        bool IsAlarmActive) : IRequest<Result<DeviceDto>>;
 }

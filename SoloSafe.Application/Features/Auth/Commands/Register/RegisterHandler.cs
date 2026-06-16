@@ -1,13 +1,8 @@
 ﻿using MediatR;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Options;
 using SoloSafe.Application.Common.Auth;
 using SoloSafe.Application.Common.Errors;
 using SoloSafe.Application.Common.Results;
-using SoloSafe.Application.Common.Settings;
 using SoloSafe.Application.DTOs.Auth;
-using SoloSafe.Application.Extensions;
-using SoloSafe.Application.Interfaces;
 using SoloSafe.Domain.Entities;
 using SoloSafe.Domain.Enums;
 using SoloSafe.Domain.Interfaces;
@@ -18,9 +13,9 @@ namespace SoloSafe.Application.Features.Auth.Commands.Register
         IUserRepository userRepository, 
         IAuthTokenIssuer authTokenIssuer) : IRequestHandler<RegisterCommand, Result<AuthResponse>>
     {
-        public async Task<Result<AuthResponse>> Handle(RegisterCommand req, CancellationToken ct)
+        public async Task<Result<AuthResponse>> Handle(RegisterCommand command, CancellationToken ct)
         {
-            var normalizedEmail = req.Email.ToLower();
+            var normalizedEmail = command.Email.ToLower();
 
             var existing = await userRepository.GetByEmailAsync(normalizedEmail, ct);
             if (existing is not null)
@@ -28,10 +23,10 @@ namespace SoloSafe.Application.Features.Auth.Commands.Register
 
             var user = new User
             {
-                FullName = req.FullName,
+                FullName = command.FullName,
                 Email = normalizedEmail,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password),
-                PhoneNumber = req.PhoneNumber,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(command.Password),
+                PhoneNumber = command.PhoneNumber,
                 Role = UserRole.DeviceOwner
             };
 

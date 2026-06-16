@@ -16,6 +16,7 @@ namespace SoloSafe.API.Controllers
 
         /// <summary>POST /api/auth/register</summary>
         [HttpPost("register")]
+        [AllowAnonymous]
         public async Task<IActionResult> Register(
             [FromBody] RegisterCommand req, CancellationToken ct)
         {
@@ -25,6 +26,7 @@ namespace SoloSafe.API.Controllers
 
         /// <summary>POST /api/auth/login</summary>
         [HttpPost("login")]
+        [AllowAnonymous]
         public async Task<IActionResult> Login(
             [FromBody] LoginCommand req, CancellationToken ct)
         {

@@ -2,9 +2,9 @@
 
 namespace SoloSafe.Application.Features.Devices.Commands.UpdateDevice
 {
-    public class UpdateCommandValidator : AbstractValidator<UpdateDeviceCommand>
+    public class UpdateDeviceCommandValidator : AbstractValidator<UpdateDeviceCommand>
     {
-        public UpdateCommandValidator()
+        public UpdateDeviceCommandValidator()
         {
             RuleFor(x => x.Name)
                 .MaximumLength(128)

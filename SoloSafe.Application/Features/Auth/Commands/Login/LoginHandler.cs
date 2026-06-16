@@ -11,14 +11,14 @@ namespace SoloSafe.Application.Features.Auth.Commands.Login
         IUserRepository userRepository, 
         IAuthTokenIssuer authTokenIssuer) : IRequestHandler<LoginCommand, Result<AuthResponse>>
     {
-        public async Task<Result<AuthResponse>> Handle(LoginCommand req, CancellationToken ct)
+        public async Task<Result<AuthResponse>> Handle(LoginCommand command, CancellationToken ct)
         {
-            var user = await userRepository.GetByEmailAsync(req.Email.ToLower(), ct);
+            var user = await userRepository.GetByEmailAsync(command.Email, ct);
 
             if (user is null)
                 return Result<AuthResponse>.Failure(AuthErrors.InvalidCredentials);
 
-            if (!BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
+            if (!BCrypt.Net.BCrypt.Verify(command.Password, user.PasswordHash))
                 return Result<AuthResponse>.Failure(AuthErrors.InvalidCredentials);
 
             var response = await authTokenIssuer.IssueAsync(user, ct);

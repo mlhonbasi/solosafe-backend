@@ -8,7 +8,7 @@ namespace SoloSafe.Application.Features.Auth.Commands.Refresh
         {
             RuleFor(x => x.Token)
                 .NotEmpty()
-                .Length(44);
+                .Length(44); // Base64-encoded 256-bit secret = 44 chars
         }
     }
 }

@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using SoloSafe.Application.Common.Settings;
 using SoloSafe.Application.Interfaces;
 using SoloSafe.Domain.Entities;
 using System.IdentityModel.Tokens.Jwt;
@@ -9,17 +11,14 @@ using System.Text;
 
 namespace SoloSafe.Infrastructure.Services
 {
-    public class JwtTokenService(IConfiguration config) : ITokenService
+    public class JwtTokenService(IOptions<JwtSettings> jwtSettings) : ITokenService
     {
+        private readonly JwtSettings _jwtSettings = jwtSettings.Value;
         public string GenerateToken(User user)
         {
-            var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
-
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-            var expiry = DateTime.UtcNow.AddHours(
-                double.Parse(config["Jwt:ExpiresInHours"] ?? "24"));
+            var expiry = DateTime.UtcNow.AddHours(_jwtSettings.AccessTokenExpiresInHours);
 
             var claims = new[]
             {
@@ -31,8 +30,8 @@ namespace SoloSafe.Infrastructure.Services
             };
 
             var token = new JwtSecurityToken(
-                issuer: config["Jwt:Issuer"],
-                audience: config["Jwt:Audience"],
+                issuer: _jwtSettings.Issuer,
+                audience: _jwtSettings.Audience,
                 claims: claims,
                 expires: expiry,
                 signingCredentials: creds
@@ -42,11 +41,9 @@ namespace SoloSafe.Infrastructure.Services
         }
         public string GenerateDeviceToken(Device device)
         {
-            var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-            var expiry = DateTime.UtcNow.AddDays(
-                double.Parse(config["Jwt:DeviceExpiresInDays"] ?? "365"));
+            var expiry = DateTime.UtcNow.AddDays(_jwtSettings.DeviceExpiresInDays);
 
             var claims = new[]
             {
@@ -57,8 +54,8 @@ namespace SoloSafe.Infrastructure.Services
             };
 
             var token = new JwtSecurityToken(
-                issuer: config["Jwt:Issuer"],
-                audience: config["Jwt:Audience"],
+                issuer: _jwtSettings.Issuer,
+                audience: _jwtSettings.Audience,
                 claims: claims,
                 expires: expiry,
                 signingCredentials: creds

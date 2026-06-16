@@ -2,7 +2,6 @@
 using SoloSafe.Domain.Entities;
 using SoloSafe.Domain.Interfaces;
 using SoloSafe.Infrastructure.Data;
-using System.Formats.Asn1;
 
 namespace SoloSafe.Infrastructure.Repositories
 {
@@ -10,7 +9,7 @@ namespace SoloSafe.Infrastructure.Repositories
     {
         public async Task<RefreshToken> CreateAsync (RefreshToken refreshToken, CancellationToken ct = default)
         {
-            await dbContext.AddAsync(refreshToken);
+            dbContext.Add(refreshToken);
             await dbContext.SaveChangesAsync(ct);
             return refreshToken;
         }

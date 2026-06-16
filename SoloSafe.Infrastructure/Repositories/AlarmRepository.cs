@@ -33,7 +33,7 @@ namespace SoloSafe.Infrastructure.Repositories
 
         public async Task<Alarm> CreateAsync(Alarm alarm, CancellationToken ct = default)
         {
-            await dbContext.Alarms.AddAsync(alarm, ct);
+            dbContext.Alarms.Add(alarm);
             await dbContext.SaveChangesAsync(ct);
             return alarm;
         }

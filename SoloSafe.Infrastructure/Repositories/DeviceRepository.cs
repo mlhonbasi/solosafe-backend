@@ -22,7 +22,7 @@ namespace SoloSafe.Infrastructure.Repositories
 
         public async Task<Device> CreateAsync(Device device, CancellationToken ct = default)
         {
-            await dbContext.Devices.AddAsync(device, ct);
+            dbContext.Devices.Add(device);
             await dbContext.SaveChangesAsync(ct);
             return device;
         }
@@ -40,7 +40,6 @@ namespace SoloSafe.Infrastructure.Repositories
                 .Where(d => d.Latitude != null && d.Longitude != null)
                 .Where(d => d.Latitude >= bounds.MinLat && d.Latitude <= bounds.MaxLat)
                 .Where(d => d.Longitude >= bounds.MinLng && d.Longitude <= bounds.MaxLng).ToListAsync(ct);
-
         }
     }
 }

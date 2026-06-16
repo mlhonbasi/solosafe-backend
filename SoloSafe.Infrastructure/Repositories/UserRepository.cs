@@ -15,7 +15,7 @@ namespace SoloSafe.Infrastructure.Repositories
 
         public async Task<User> CreateAsync(User user, CancellationToken ct = default)
         {
-            await dbContext.Users.AddAsync(user, ct);
+            dbContext.Users.Add(user);
             await dbContext.SaveChangesAsync(ct);
             return user;
         }

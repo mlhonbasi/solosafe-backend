@@ -12,9 +12,11 @@ namespace SoloSafe.Infrastructure.Repositories
                          .FirstOrDefaultAsync(a => a.Id == id, ct);
 
         public async Task<(IReadOnlyList<Alarm> Items, int Total)> GetPagedAsync(
-            Guid? deviceId, int page, int pageSize, CancellationToken ct = default)
+            Guid ownerId, Guid? deviceId, int page, int pageSize, CancellationToken ct = default)
         {
-            var query = dbContext.Alarms.Include(a => a.Device).AsQueryable();
+            var query = dbContext.Alarms
+                .Include(a => a.Device)
+                .Where(a => a.Device.OwnerId == ownerId);
 
             if (deviceId.HasValue)
                 query = query.Where(a => a.DeviceId == deviceId.Value);
